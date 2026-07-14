@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>WebSocket Demo</title>
+</head>
+<body>
+  <h2>WebSocket Real-Time Demo</h2>
+  <input id="msgInput" type="text" placeholder="Type a message" />
+  <button onclick="sendMessage()">Send</button>
+  <ul id="messages"></ul>
+
+  <script>
+    // 1. Open a WebSocket connection to the server
+    const socket = new WebSocket('ws://localhost:8080');
+
+    // 2. Fired once the connection handshake succeeds
+    socket.onopen = () => {
+      console.log('Connected to server');
+      addMessage('✅ Connected to server');
+    };
+
+    // 3. Fired every time the server sends data — this is where "real-time" updates arrive
+    socket.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      addMessage(`📩 [${data.type}] ${data.message}`);
+    };
+
+    // 4. Fired if the connection closes (server down, network issue, etc.)
+    socket.onclose = () => {
+      addMessage('❌ Disconnected from server');
+    };
+
+    // 5. Fired on any connection error
+    socket.onerror = (err) => {
+      console.error('WebSocket error:', err);
+    };
+
+    // 6. Send a message to the server when the button is clicked
+    function sendMessage() {
+      const input = document.getElementById('msgInput');
+      if (input.value && socket.readyState === WebSocket.OPEN) {
+        socket.send(input.value);
+        input.value = '';
+      }
+    }
+
+    // Helper to display messages in the page
+    function addMessage(text) {
+      const li = document.createElement('li');
+      li.textContent = text;
+      document.getElementById('messages').appendChild(li);
+    }
+  </script>
+</body>
+</html>
